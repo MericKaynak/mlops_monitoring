@@ -1,0 +1,20 @@
+apiVersion: 1
+
+datasources:
+  # ── Prometheus ─────────────────────────────────────────────────────────
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    url: http://prometheus:9090
+    access: proxy
+    isDefault: true
+    jsonData:
+      httpMethod: POST
+
+  # ── Grafana Simple JSON (reads /grafana/* from our Litestar app) ────────
+  - name: MLOps-API
+    type: grafana-simple-json-datasource
+    uid: mlops-api
+    url: http://host.docker.internal:8000/grafana
+    access: proxy
+    isDefault: false

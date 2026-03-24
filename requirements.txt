@@ -1,0 +1,10 @@
+evidently>=0.7.0
+scikit-learn>=1.2.0
+pandas>=1.5.0
+numpy>=1.23.0
+plotly>=5.0.0
+litestar>=2.0.0
+uvicorn>=0.20.0
+PyYAML>=6.0
+joblib>=1.2.0
+prometheus-client>=0.17.0

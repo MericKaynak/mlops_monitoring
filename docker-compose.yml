@@ -1,0 +1,53 @@
+services:
+  # ── Prometheus: scrapes /metrics from the Litestar app ──────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: mlops_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=90d"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--web.enable-lifecycle"
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      # So Prometheus can reach the Windows host where Litestar runs
+      - "host.docker.internal:host-gateway"
+
+  # ── Grafana: visualises Prometheus data + Litestar SimpleJSON API ────────
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: mlops_grafana
+    restart: unless-stopped
+    environment:
+      # No login needed for local development
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+      - GF_FEATURE_TOGGLES_ENABLE=publicDashboards
+      # Install the SimpleJSON datasource plugin
+      - GF_INSTALL_PLUGINS=grafana-simple-json-datasource
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+      # Allow <iframe> tags in Text panels (needed for embedded Plotly charts)
+      - GF_PANELS_DISABLE_SANITIZE_HTML=true
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      # So Grafana can reach the Windows host where Litestar runs
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:

@@ -1,0 +1,1944 @@
+{
+  "id": null,
+  "uid": "mlops-energy-monitor",
+  "title": "Energy Forecasting \u00e2\u20ac\u201c MLOps Monitor",
+  "tags": [
+    "mlops",
+    "forecasting",
+    "evidently"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "30s",
+  "time": {
+    "from": "now-60d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "title": "Tomorrow's Forecast",
+      "description": "Predicted energy consumption for tomorrow [MWh]",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_tomorrow_forecast_mwh",
+          "refId": "A",
+          "legendFormat": "MWh"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "text": {
+          "valueSize": 38
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MWh",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "title": "Yesterday's Residual",
+      "description": "actual \u00e2\u20ac\u201c predicted [MWh]  (positive = under-forecast)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_yesterday_residual_mwh",
+          "refId": "A",
+          "legendFormat": "MWh"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "text": {
+          "valueSize": 38
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MWh",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 30
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "title": "Rolling RMSE (30d)",
+      "description": "Root Mean Squared Error \u00e2\u20ac\u201c last 30 days with actuals",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_rolling_rmse_mwh",
+          "refId": "A",
+          "legendFormat": "RMSE"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "text": {
+          "valueSize": 38
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MWh",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 25
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "gridPos": {
+        "x": 15,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "title": "Rolling MAPE (30d)",
+      "description": "Mean Absolute Percentage Error – last 30 days with actuals",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_rolling_mape_pct",
+          "refId": "A",
+          "legendFormat": "MAPE"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "text": {
+          "valueSize": 38
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "gridPos": {
+        "x": 19,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "title": "Drift Detected",
+      "description": "1 = drift detected across features, 0 = no drift",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_drift_detected",
+          "refId": "A",
+          "legendFormat": "Drift"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "text": {
+          "valueSize": 38
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No Drift",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT!",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.5
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 3
+      },
+      "title": "Drifted Columns",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_drifted_columns_total",
+          "refId": "A",
+          "legendFormat": "Cols"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 3
+      },
+      "title": "Rolling MAE (30d)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_rolling_mae_mwh",
+          "refId": "A",
+          "legendFormat": "MAE"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MWh",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 40
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 3
+      },
+      "title": "Weekly Accuracy",
+      "description": "% of good forecasts in the current ISO week",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_weekly_accuracy_pct",
+          "refId": "A",
+          "legendFormat": "%"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 70
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 3
+      },
+      "title": "Good Forecasts (week)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_weekly_good_days",
+          "refId": "A",
+          "legendFormat": "days"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 4,
+        "h": 3
+      },
+      "title": "Under-forecasts (week)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_weekly_under_days",
+          "refId": "A",
+          "legendFormat": "days"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 3
+      },
+      "title": "Over-forecasts (week)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_weekly_over_days",
+          "refId": "A",
+          "legendFormat": "days"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 9
+      },
+      "title": "Weekly Forecast Quality \u00e2\u20ac\u201c Good / Under / Over per Calendar Week",
+      "description": "Stacked: green = good (|residual| <= delta), orange = under-forecast, red = over-forecast",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "weekly_good",
+          "refId": "A",
+          "type": "timeserie"
+        },
+        {
+          "target": "weekly_under",
+          "refId": "B",
+          "type": "timeserie"
+        },
+        {
+          "target": "weekly_over",
+          "refId": "C",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "fillOpacity": 80,
+        "stacking": {
+          "mode": "normal",
+          "group": "A"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "drawStyle": "bars",
+            "barWidthFactor": 0.8,
+            "barAlignment": 0
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Good forecasts"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Under-forecasts"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Over-forecasts"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 16,
+        "h": 9
+      },
+      "title": "Actual vs Predicted Energy Consumption [MWh]",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "actual",
+          "refId": "A",
+          "type": "timeserie"
+        },
+        {
+          "target": "predicted",
+          "refId": "B",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MWh",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actual [MWh]"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Predicted [MWh]"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#4C9BE8",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    8,
+                    4
+                  ],
+                  "fill": "dash"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 8,
+        "h": 9
+      },
+      "title": "Rolling RMSE & MAE [MWh]",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "rmse_rolling",
+          "refId": "A",
+          "type": "timeserie"
+        },
+        {
+          "target": "mae_rolling",
+          "refId": "B",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MWh",
+          "custom": {
+            "lineWidth": 2
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RMSE 7d [MWh]"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MAE 7d [MWh]"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 8
+      },
+      "title": "Residuals Over Time (actual \u00e2\u20ac\u201c predicted) [MWh]",
+      "description": "Positive = under-forecast, Negative = over-forecast",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "residual",
+          "refId": "A",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MWh",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 70,
+            "barWidthFactor": 0.6,
+            "barAlignment": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Target Drift Detected",
+      "description": "Is the energy_consumption distribution shifted vs reference?",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_target_drift_detected",
+          "refId": "A",
+          "legendFormat": "Target Drift"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                }
+              }
+            },
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "DRIFT",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 33,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Prediction Drift Detected",
+      "description": "Is the model prediction distribution shifted vs reference?",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_prediction_drift_detected",
+          "refId": "A",
+          "legendFormat": "Pred Drift"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Residual Trend Slope [MWh/day]",
+      "description": "Rate of change of residuals over time. Non-zero = prediction bias growing.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_residual_trend_slope",
+          "refId": "A",
+          "legendFormat": "Slope"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 33,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Residual Trend Detected",
+      "description": "Statistically significant linear trend in residuals over time",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "expr": "mlops_residual_trend_detected",
+          "refId": "A",
+          "legendFormat": "Trend"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 9
+      },
+      "title": "Drift Trend Over Monitoring Runs",
+      "description": "Number of drifted features, target drift, and prediction drift per monitoring run",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_feature_drift",
+          "refId": "A",
+          "type": "timeserie"
+        },
+        {
+          "target": "snap_target_drift",
+          "refId": "B",
+          "type": "timeserie"
+        },
+        {
+          "target": "snap_prediction_drift",
+          "refId": "C",
+          "type": "timeserie"
+        },
+        {
+          "target": "snap_residual_slope",
+          "refId": "D",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "pointSize": 8,
+            "showPoints": "always"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Drifted feature cols"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Target drift (0/1)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Residual slope [MWh/day]"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 1
+      },
+      "title": "Feature Drift by Column (month-corrected KS test)",
+      "collapsed": false
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 4,
+        "h": 3
+      },
+      "title": "temperature",
+      "description": "KS drift vs same months in reference (0 = OK, 1 = DRIFT)",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_drift_temperature",
+          "refId": "A",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "gridPos": {
+        "x": 4,
+        "y": 47,
+        "w": 4,
+        "h": 3
+      },
+      "title": "humidity",
+      "description": "KS drift vs same months in reference (0 = OK, 1 = DRIFT)",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_drift_humidity",
+          "refId": "A",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 47,
+        "w": 4,
+        "h": 3
+      },
+      "title": "wind_speed",
+      "description": "KS drift vs same months in reference (0 = OK, 1 = DRIFT)",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_drift_wind_speed",
+          "refId": "A",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 4,
+        "h": 3
+      },
+      "title": "lag_1",
+      "description": "KS drift vs same months in reference (0 = OK, 1 = DRIFT)",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_drift_lag_1",
+          "refId": "A",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 47,
+        "w": 4,
+        "h": 3
+      },
+      "title": "lag_7",
+      "description": "KS drift vs same months in reference (0 = OK, 1 = DRIFT)",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_drift_lag_7",
+          "refId": "A",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "gridPos": {
+        "x": 20,
+        "y": 47,
+        "w": 4,
+        "h": 3
+      },
+      "title": "rolling_mean_7",
+      "description": "KS drift vs same months in reference (0 = OK, 1 = DRIFT)",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_drift_rolling_mean_7",
+          "refId": "A",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "DRIFT",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 28,
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 8
+      },
+      "title": "MAPE über Monitoring-Runs [%]",
+      "description": "Mean Absolute Percentage Error pro Monitoring-Run (aus Snapshots)",
+      "datasource": {
+        "type": "grafana-simple-json-datasource",
+        "uid": "mlops-api"
+      },
+      "targets": [
+        {
+          "target": "snap_mape",
+          "refId": "A",
+          "type": "timeserie"
+        },
+        {
+          "target": "snap_rmse",
+          "refId": "B",
+          "type": "timeserie"
+        },
+        {
+          "target": "snap_mae",
+          "refId": "C",
+          "type": "timeserie"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "pointSize": 8,
+            "showPoints": "always"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MAPE [%]"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RMSE [MWh]"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MAE [MWh]"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 24,
+        "h": 1
+      },
+      "title": "Analytics Charts (Plotly – Live from Litestar)",
+      "collapsed": false
+    },
+    {
+      "id": 30,
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 24,
+        "h": 14
+      },
+      "title": "Actual vs Predicted Energy Consumption",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/predictions_vs_actuals\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 31,
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 73,
+        "w": 12,
+        "h": 14
+      },
+      "title": "Rolling Metrics – RMSE / MAE / MAPE",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/rolling_metrics\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 32,
+      "type": "text",
+      "gridPos": {
+        "x": 12,
+        "y": 73,
+        "w": 12,
+        "h": 14
+      },
+      "title": "Residuals Over Time",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/residuals_over_time\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 33,
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 14,
+        "h": 14
+      },
+      "title": "Drift Overview — Feature p-values & Type Summary",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/drift_overview\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 34,
+      "type": "text",
+      "gridPos": {
+        "x": 14,
+        "y": 87,
+        "w": 10,
+        "h": 14
+      },
+      "title": "Residual Distribution (Histogram)",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/error_histogram\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 35,
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 101,
+        "w": 24,
+        "h": 1
+      },
+      "title": "Statistical Analysis — p-values, Distributions & Residual Diagnostics",
+      "collapsed": false
+    },
+    {
+      "id": 36,
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 102,
+        "w": 24,
+        "h": 14
+      },
+      "title": "Feature Drift — KS p-values  |  KS Statistics  |  Mean Shifts",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/feature_pvalues_chart\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 37,
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 116,
+        "w": 24,
+        "h": 16
+      },
+      "title": "Feature Distributions — Reference (months-matched) vs Current",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/feature_distributions\" width=\"100%\" height=\"450\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 38,
+      "type": "text",
+      "gridPos": {
+        "x": 0,
+        "y": 132,
+        "w": 12,
+        "h": 14
+      },
+      "title": "Actual vs Predicted — Scatter (coloured by error magnitude)",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/actual_vs_predicted_scatter\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    },
+    {
+      "id": 39,
+      "type": "text",
+      "gridPos": {
+        "x": 12,
+        "y": 132,
+        "w": 12,
+        "h": 14
+      },
+      "title": "Residual Diagnostics — Q-Q Plot & Lag-1 Autocorrelation",
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8000/charts/residual_stats\" width=\"100%\" height=\"390\" frameborder=\"0\" style=\"display:block;border:0\"></iframe>"
+      }
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  }
+}

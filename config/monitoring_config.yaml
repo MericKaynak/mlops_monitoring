@@ -1,0 +1,48 @@
+model:
+  name: energy_forecaster
+  version: "1.0.0"
+  type: regression
+
+data:
+  reference_path: data/reference/reference.csv
+  current_path: data/current/current.csv
+  target_column: energy_consumption
+  prediction_column: prediction
+  date_column: date
+  numerical_features:
+    - temperature
+    - humidity
+    - wind_speed
+    - lag_1
+    - lag_7
+    - rolling_mean_7
+  categorical_features:
+    - day_of_week
+    - month
+    - is_weekend
+    - is_holiday
+
+monitoring:
+  reports_path: monitoring/reports
+  snapshots_path: monitoring/snapshots
+  plot_cache_path: monitoring/plot_cache.json
+  reference_window_days: 365
+  current_window_days: 30
+  drift_threshold: 0.05
+  # Weekly over/under forecast: residuals within +/- this value are "good"
+  forecast_delta_mwh: 30.0
+
+database:
+  path: db/predictions.db
+
+dashboard:
+  host: "0.0.0.0"
+  port: 8000
+
+grafana:
+  host: "localhost"
+  port: 3000
+
+prometheus:
+  host: "localhost"
+  port: 9090
